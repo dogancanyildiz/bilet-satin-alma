@@ -19,4 +19,12 @@ RUN sed -ri -e 's!/var/www/html!/var/www/html/public!g' \
 WORKDIR /var/www/html
 COPY . /var/www/html
 
-EXPOSE 80
+# Apache root olmadan çalışsın: 1024 altı port açamaz, 8080 dinler.
+# Uygulama yalnız storage/ altına (SQLite) yazar.
+RUN sed -ri 's/^Listen 80$/Listen 8080/' /etc/apache2/ports.conf \
+ && sed -ri 's/<VirtualHost \*:80>/<VirtualHost *:8080>/' /etc/apache2/sites-available/000-default.conf \
+ && mkdir -p storage && chown www-data:www-data storage
+
+USER www-data
+
+EXPOSE 8080
